@@ -39,7 +39,29 @@ need_confirmation(){
 
 out_of_memory(){
     echo "Your /boot partition is out of memory."
-    exit
+    exit 1
+}
+
+# stops before a file in /boot gets replaced by one which doesn't fit
+# usage: check_boot_space <new file> <file to replace>
+check_boot_space(){
+    local required=$(stat -c %s "$1")
+    # free blocks, including the ones reserved for root
+    local available=$(( $(stat -f -c '%f * %S' /boot) ))
+
+    # the space of the replaced file can be used again
+    if [ -f "$2" ]; then
+        available=$(( available + $(stat -c %s "$2") ))
+    fi
+
+    if [ "$available" -lt "$required" ]; then
+        echo "There is not enough space for $2"
+        echo "  required : ${required} bytes"
+        echo "  available: ${available} bytes"
+        echo "The existing files were not changed."
+        echo "You can free up space with \"apt autoremove\" or vtremove, then run vtbuild again."
+        out_of_memory
+    fi
 }
 
 get_y_or_n_answer(){

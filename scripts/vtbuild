@@ -144,6 +144,7 @@ sleep 5
 
 # generating required files
 if [ -f "/boot/vmlinux.kpart-initrd-${kver}" ] && [ "${CUSTOM_PREFIX}${CUSTOM_SUFFIX}" == "" ]; then # if it isn't present the command will throw an out of memory error
+  check_boot_space "/boot/vmlinux.kpart-initrd-${kver}" "/boot/vmlinux.kpart-initrd-${kver}.old"
   cp -v "/boot/vmlinux.kpart-initrd-${kver}" "/boot/vmlinux.kpart-initrd-${kver}.old" 2> /dev/null || out_of_memory
 fi
 cp "/boot/Image-${kver}" Image || out_of_memory
@@ -192,6 +193,7 @@ else
 fi
 
 vbutil_kernel --pack vmlinux.kpart --keyblock /usr/share/vboot/devkeys/kernel.keyblock --signprivate /usr/share/vboot/devkeys/kernel_data_key.vbprivk --version 1 --config cmdline --bootloader bootloader.bin --vmlinuz kernel.itb --arch arm
+check_boot_space vmlinux.kpart "/boot/${CUSTOM_PREFIX}vmlinux.kpart-initrd-${kver}${CUSTOM_SUFFIX}"
 mv -v vmlinux.kpart "/boot/${CUSTOM_PREFIX}vmlinux.kpart-initrd-${kver}${CUSTOM_SUFFIX}" || out_of_memory
 
 # cleaning up
